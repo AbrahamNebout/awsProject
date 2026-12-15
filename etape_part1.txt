@@ -49,7 +49,5 @@ mkdir -p envs/dev .github/workflows
 
 cree envs/dev/versions.tf
 
-cd ~/Documents/aws-data-platform
-git add .
-git commit -m "fix: align OIDC trust policy with GitHub subject format; remove debug"
-git push
+RECUPERER LES CODE DE GITHUB
+curl -s https://api.github.com/repos/AbrahamNebout/awsProject | jq '{repo_id: .id, owner_id: .owner.id}'
