@@ -48,3 +48,8 @@ git switch -c feat/ci-cd
 mkdir -p envs/dev .github/workflows
 
 cree envs/dev/versions.tf
+
+cd ~/Documents/aws-data-platform
+git add .
+git commit -m "fix: align OIDC trust policy with GitHub subject format; remove debug"
+git push
