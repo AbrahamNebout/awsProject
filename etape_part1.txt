@@ -32,3 +32,19 @@ terraform apply
 apply_role_arn = "arn:aws:iam::979179610156:role/github-tf-apply"
 plan_role_arn = "arn:aws:iam::979179610156:role/github-tf-plan"
 state_bucket = "tfstate-979179610156-eu-west-1"
+
+
+
+ssh-keygen -t ed25519 -C "abraham.nebout97@gmail.com" -f ~/.ssh/id_ed25519_abraham
+
+cd ~/Documents/aws-data-platform
+git init -b main
+git add .gitignore bootstrap/
+git status    # vérifie qu'aucun .tfstate ni dossier .terraform n'apparaît
+git commit -m "feat: bootstrap terraform (state bucket + OIDC github)"
+git remote add origin https://github.com/AbrahamNebout/awsProject.git
+git push -u origin main
+git switch -c feat/ci-cd
+mkdir -p envs/dev .github/workflows
+
+cree envs/dev/versions.tf
