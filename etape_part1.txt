@@ -1,0 +1,34 @@
+Your AWS access portal URL:
+https://d-9367821a9f.awsapps.com/start/
+
+Your Username:
+Nebout
+ajN?,N5rUa4@+*3
+
+aws configure sso :  terminal puis remplit 
+Question	Ta réponse
+SSO session name	main
+SSO start URL	https://d-9367821a9f.awsapps.com/start (celle de ta capture)
+SSO region	eu-west-1 (la région où tu as activé Identity Center)
+SSO registration scopes	Entrée (valeur par défaut sso:account:access)
+
+
+
+ aws sso login --profile AdministratorAccess-979179610156
+ aws sts get-caller-identity --profile AdministratorAccess-979179610156
+
+LA CONNEXION ETABLIR
+##########################################
+CREE bootstrap
+.gitignore
+variables.tf, versions.tf, terraform.tfvars , main.tf, outputs.tf
+
+terraform init
+terraform fmt
+terraform validate
+terraform plan
+terraform apply 
+
+apply_role_arn = "arn:aws:iam::979179610156:role/github-tf-apply"
+plan_role_arn = "arn:aws:iam::979179610156:role/github-tf-plan"
+state_bucket = "tfstate-979179610156-eu-west-1"
