@@ -1,0 +1,76 @@
+name: terraform-plan
+
+on:
+  pull_request:
+    paths: ["envs/**", "modules/**", ".github/workflows/**"]
+
+permissions:
+  id-token: write   # nécessaire pour obtenir le jeton OIDC
+  contents: read
+
+env:
+  TF_VERSION: "1.17.1"
+  AWS_REGION: eu-west-1
+
+jobs:
+  checks:
+    name: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      - name: Format
+        run: terraform fmt -check -recursive
+
+      - name: Validate
+        working-directory: envs/dev
+        run: |
+          terraform init -backend=false
+          terraform validate
+
+      - uses: terraform-linters/setup-tflint@v4
+      - name: TFLint
+        run: |
+          tflint --init
+          tflint --recursive
+
+      - name: Security scan (Checkov)
+        run: |
+          pip install checkov
+          checkov -d . --framework terraform --quiet --soft-fail
+
+  plan:
+    name: plan
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+
+      # ---- DEBUG TEMPORAIRE : à supprimer après diagnostic ----
+      - name: Debug OIDC claims (temporaire)
+        run: |
+          TOKEN=$(curl -sH "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
+          PAYLOAD=$(echo "$TOKEN" | cut -d. -f2 | tr '_-' '/+')
+          while [ $(( ${#PAYLOAD} % 4 )) -ne 0 ]; do PAYLOAD="${PAYLOAD}="; done
+          echo "$PAYLOAD" | base64 -d | jq '{iss, aud, sub}'
+      # ---------------------------------------------------------
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::979179610156:role/github-tf-plan
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Terraform plan
+        working-directory: envs/dev
+        run: |
+          terraform init
+          terraform plan -input=false -no-color

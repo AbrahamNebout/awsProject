@@ -3,7 +3,7 @@ variable "region" {
   default = "eu-west-1"
 }
 
-variable "github_repo" {
+variable "github_repo_subject" {
   type        = string
-  description = "Repo GitHub autorisé, au format OWNER/REPO"
+  description = "Identifiant du repo tel qu'il apparaît dans le claim sub de GitHub (format OWNER@ID/REPO@ID)"
 }
