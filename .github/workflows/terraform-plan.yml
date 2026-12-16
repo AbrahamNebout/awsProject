@@ -71,6 +71,8 @@ jobs:
 
       - name: Terraform plan
         working-directory: envs/dev
+        env:
+          TF_VAR_alert_email: ${{ vars.ALERT_EMAIL }}
         run: |
           terraform init
           terraform plan -input=false -no-color
