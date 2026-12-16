@@ -34,6 +34,8 @@ jobs:
 
       - name: Terraform apply
         working-directory: envs/dev
+        env:
+          TF_VAR_alert_email: ${{ vars.ALERT_EMAIL }}
         run: |
           terraform init
           terraform apply -input=false -auto-approve

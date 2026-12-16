@@ -55,3 +55,33 @@ curl -s https://api.github.com/repos/AbrahamNebout/awsProject | jq '{repo_id: .i
 AJOUTER S3
 git switch -c feat/s3-data-lake
 mkdir -p modules/s3_bucket
+mise a jour main.tf
+
+git switch -c feat/budget-alert
+AJOUT DE LA l'alerte 
+envs/dev/variables.tf
+envs/dev/budget.tf
+
+Créer la variable sur GitHub : repo → Settings → Secrets and variables → Actions → onglet Variables → New repository variable.
+Name : ALERT_EMAIL
+Value : ton adresse email
+
+###################################
+Dans .github/workflows/terraform-plan.yml
+  - name: Terraform plan
+        working-directory: envs/dev
+        env:
+          TF_VAR_alert_email: ${{ vars.ALERT_EMAIL }}
+        run: |
+          terraform init
+          terraform plan -input=false -no-color
+############################################
+.github/workflows/terraform-apply.yml
+      - name: Terraform apply
+        working-directory: envs/dev
+        env:
+          TF_VAR_alert_email: ${{ vars.ALERT_EMAIL }}
+        run: |
+          terraform init
+          terraform apply -input=false -auto-approve
+###################################################
